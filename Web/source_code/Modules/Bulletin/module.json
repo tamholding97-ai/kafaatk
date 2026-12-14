@@ -1,0 +1,20 @@
+{
+    "name": "Bulletin",
+    "title": "Bulletin",
+    "alias": "bulletin",
+    "author": "trustedhrm",
+    "description": "Create Internal Bulletins for Company-Wide Announcements and News",
+    "keywords": [
+        "bulletin",
+        "announcement",
+        "news",
+        "communication",
+        "internal",
+        "company-wide"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\Bulletin\\Providers\\BulletinServiceProvider"
+    ],
+    "files": []
+}

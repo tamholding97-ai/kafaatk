@@ -1,0 +1,54 @@
+{
+    "name": "EmployeeRewards",
+    "version": "1.0.0",
+    "steps": [
+        {
+            "type": "enable",
+            "title": "Enable Module",
+            "description": "Activating the Employee Rewards module in your system. This enables recognition programs, incentive management, and achievement tracking.",
+            "icon": "las la-toggle-on"
+        },
+        {
+            "type": "migrate",
+            "title": "Database Setup",
+            "description": "Creating necessary database tables for rewards management. This includes tables for rewards, achievements, incentives, and recognition records.",
+            "icon": "las la-database",
+            "options": {
+                "force": true
+            }
+        },
+        {
+            "type": "seed",
+            "title": "Seed Initial Data",
+            "description": "Populating the database with default reward types, achievement categories, and sample incentive programs.",
+            "icon": "las la-seedling",
+            "options": {
+                "force": true
+            },
+            "condition": "demo_or_required"
+        },
+        {
+            "type": "optimize",
+            "title": "Clear Cache",
+            "description": "Clearing application cache to ensure all rewards and recognition routes are properly loaded.",
+            "icon": "las la-sync"
+        }
+    ],
+    "uninstall_steps": [
+        {
+            "type": "disable",
+            "title": "Disable Module",
+            "description": "Deactivating the Employee Rewards module from your system. Rewards and recognition features will no longer be available.",
+            "icon": "las la-toggle-off"
+        },
+        {
+            "type": "migrate_rollback",
+            "title": "Rollback Database",
+            "description": "Removing database tables created by the Employee Rewards module. This will delete all rewards and achievement records.",
+            "icon": "las la-undo",
+            "options": {
+                "force": true
+            }
+        }
+    ]
+}

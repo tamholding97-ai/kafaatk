@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	    APNs, without which iOS push cannot work at all.
+
+	    Info.plist already declared `remote-notification` in UIBackgroundModes
+	    and AppDelegate already set a UNUserNotificationCenter delegate, which
+	    together look like push is set up. Neither does anything on its own:
+	    without this entitlement iOS refuses to issue an APNs device token, so
+	    firebase_messaging obtains nothing and no notification can ever arrive.
+
+	    `development` is correct for debug and TestFlight-from-Xcode builds.
+	    Apple's App Store submission process rewrites it to `production`
+	    automatically, so a single value here is right for both - hardcoding
+	    `production` would instead break every development build.
+	-->
+	<key>aps-environment</key>
+	<string>development</string>
+</dict>
+</plist>

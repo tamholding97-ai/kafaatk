@@ -1,0 +1,22 @@
+{
+    "name": "EmployeeRewards",
+    "title": "Employee Rewards",
+    "alias": "employeerewards",
+    "description": "Recognize and Reward Employee Achievements with Incentive Programs",
+    "keywords": [
+        "employee",
+        "rewards",
+        "recognition",
+        "performance",
+        "incentives",
+        "HR",
+        "staff motivation",
+        "bonus",
+        "achievement tracking"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\EmployeeRewards\\Providers\\EmployeeRewardsServiceProvider"
+    ],
+    "files": []
+}

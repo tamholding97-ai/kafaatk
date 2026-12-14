@@ -1,0 +1,15 @@
+{
+    "bulletin": {
+        "menu_order": 15,
+        "permissions": {
+            "bulletin": {
+                "bulletin": {
+                    "read": "bulletin_read",
+                    "create": "bulletin_create",
+                    "update": "bulletin_update",
+                    "delete": "bulletin_delete"
+                }
+            }
+        }
+    }
+}

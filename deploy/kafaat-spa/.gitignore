@@ -1,0 +1,4 @@
+# The bundle is a build artifact, rsynced in by deploy.sh (or copied here for a
+# local `docker compose build`). Never committed - it is ~45 MB and changes on
+# every build.
+build/

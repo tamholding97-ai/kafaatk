@@ -1,0 +1,58 @@
+{
+    "setting": {
+        "menu_order": 11,
+        "permissions": {
+            "setting": {
+                "general_setting": {
+                    "general_settings_read": "general_settings_read",
+                    "general_settings_update": "general_settings_update"
+                },
+                "addon_settings": {
+                    "read": "addon_settings_read",
+                    "update": "addon_settings_update",
+                    "addon_management": "addons_read"
+                },
+                "branding_settings": {
+                    "read": "branding_settings_read",
+                    "update": "branding_settings_update"
+                },
+                "integration_settings": {
+                    "read": "integration_settings_read",
+                    "update": "integration_settings_update"
+                },
+                "currency": {
+                    "read": "currency_read",
+                    "create": "currency_create",
+                    "update": "currency_update",
+                    "delete": "currency_delete"
+                },
+                "language": {
+                    "read": "language_read",
+                    "create": "language_create",
+                    "update": "language_update",
+                    "delete": "language_delete",
+                    "setup": "language_setup",
+                    "make_default": "language_make_default"
+                },
+                "communication": {
+                    "communication_settings_read": "configuration_read",
+                    "communication_settings_update": "communication_settings_update"
+                },
+                "database_backup": {
+                    "read": "database_backup_read",
+                    "create": "database_backup_create",
+                    "download": "database_backup_download",
+                    "delete": "database_backup_delete"
+                },
+                "activation": {
+                    "activation_read": "activation_read",
+                    "activation_update": "activation_update"
+                },
+                "billing": {
+                    "read": "billing_read",
+                    "manage": "billing_manage"
+                }
+            }
+        }
+    }
+}

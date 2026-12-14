@@ -1,0 +1,23 @@
+[
+    {
+        "group": "HRM",
+        "items": [
+            {
+                "position": 7,
+                "icon": "bookmark",
+                "title": "Evaluation",
+                "permission": null,
+                "isProAddon": false,
+                "items": [
+                    {
+                        "route": "employee-performance.index",
+                        "activeRoutes": ["employee-performance.*"],
+                        "label": "Performance",
+                        "permission": "performance_read",
+                        "isProAddon": false
+                    }
+                ]
+            }
+        ]
+    }
+]

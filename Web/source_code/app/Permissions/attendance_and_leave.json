@@ -1,0 +1,57 @@
+{
+    "attendance_and_leave": {
+        "menu_order": 5,
+        "permissions": {
+            "attendance": {
+                "attendance": {
+                    "attendance_create": "attendance_create",
+                    "attendance_read": "attendance_read",
+                    "absent_attendance_read": "absent_attendance_read",
+                    "manual_create": "manual_attendance_create",
+                    "see_others_attendance": "see_others_attendance"
+                }
+            },
+            "leave_management": {
+                "leave_type": {
+                    "read": "leave_type_read",
+                    "create": "leave_type_create",
+                    "update": "leave_type_update",
+                    "delete": "leave_type_delete"
+                },
+                "leave_assign": {
+                    "read": "leave_assign_read",
+                    "create": "leave_assign_create",
+                    "update": "leave_assign_update",
+                    "delete": "leave_assign_delete"
+                },
+                "leave_request": {
+                    "read": "leave_request_read",
+                    "create": "leave_request_create",
+                    "referrer": "leave_request_update",
+                    "delete": "leave_request_delete",
+                    "approve": "leave_request_approve",
+                    "reject": "leave_request_reject",
+                    "refer": "leave_request_refer"
+                }
+            },
+            "Weekend & Holiday Management": {
+                "weekend": {
+                    "read": "weekend_read",
+                    "update": "weekend_update"
+                },
+                "holiday": {
+                    "read": "holiday_read",
+                    "create": "holiday_create",
+                    "update": "holiday_update",
+                    "delete": "holiday_delete"
+                },
+                "schedule": {
+                    "read": "schedule_read",
+                    "create": "schedule_create",
+                    "update": "schedule_update",
+                    "delete": "schedule_delete"
+                }
+            }
+        }
+    }
+}

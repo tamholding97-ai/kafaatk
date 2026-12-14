@@ -1,0 +1,12 @@
+{
+    "name": "ApiVersion1",
+    "title": "API Version 1",
+    "alias": "apiversion1",
+    "description": "RESTful API Integration Layer for External System Connectivity",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ApiVersion1\\Providers\\ApiVersion1ServiceProvider"
+    ],
+    "files": []
+}

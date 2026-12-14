@@ -1,0 +1,167 @@
+# ============================================================================
+#  THE DEPLOYED FILE.  This is a faithful copy of /srv/hrm-prod/docker-compose.yml
+#  as running on 147.93.56.103, captured 2026-10-08.
+# ============================================================================
+#
+# Keep this in sync by hand. The deploy rsyncs application source into
+# /srv/hrm-prod/src/ and MUST NOT overwrite /srv/hrm-prod/docker-compose.yml,
+# which lives one directory up. That separation is the only reason the two
+# other compose files in this repo have never taken the site down:
+#
+#   deploy/hrm-prod/docker-compose.proposed.yml  - a 2026-09-02 redesign,
+#       never applied, four blockers documented in its header.
+#   Web/source_code/docker-compose.yml           - a generic reference stack,
+#       not deployable here (different volume name, no container_name).
+#
+# Routed by the shared tawseel Traefik (tawseel_proxy) and backed by shared
+# tawseel_mysql.
+#   kafaatk.com          -> central app: onboarding, registration, operator panel
+#   <tenant>.kafaatk.com -> that tenant, in its own database tenant_<id>,
+#                           routed by the generated hrm-tenants.yml (see below)
+#
+# The `kafaat` DB user is granted kafaat_central.* and `tenant\_%`.* only, so the
+# app can create tenant databases but cannot reach hrm_prod or any tawseel_*
+# database.
+
+x-hrm-env: &hrm-env
+  APP_NAME: Kafaat
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${HRM_APP_KEY}
+  APP_URL: https://kafaatk.com
+  APP_SCHEME: https
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: warning
+  APP_LOCALE: en
+  APP_FALLBACK_LOCALE: en
+
+  TENANCY_ROOT_DOMAIN: kafaatk.com
+
+  # Central connection. Tenant connections are cloned from tenant_template at runtime.
+  DB_CONNECTION: central
+  CENTRAL_DB_HOST: tawseel_mysql
+  CENTRAL_DB_PORT: "3306"
+  CENTRAL_DB_DATABASE: kafaat_central
+  CENTRAL_DB_USERNAME: kafaat
+  CENTRAL_DB_PASSWORD: ${KAFAAT_DB_PASSWORD}
+  TENANT_DB_HOST: tawseel_mysql
+  TENANT_DB_PORT: "3306"
+  TENANT_DB_USERNAME: kafaat
+  TENANT_DB_PASSWORD: ${KAFAAT_DB_PASSWORD}
+
+  CACHE_STORE: database
+  SESSION_DRIVER: database
+  SESSION_LIFETIME: "120"
+  SESSION_SECURE_COOKIE: "true"
+  # MUST stay empty. A leading-dot domain would make one session valid on EVERY
+  # tenant subdomain - one login, every workspace. Host-only cookies are the
+  # entire tenant session boundary.
+  SESSION_DOMAIN: ""
+  QUEUE_CONNECTION: database
+  BROADCAST_CONNECTION: log
+  FILESYSTEM_DISK: public
+  MAIL_MAILER: log
+
+  # The ONLY gateway config/billing.php knows. `manual` was removed in 685032c
+  # and now throws RuntimeException: Unknown billing gateway [manual].
+  # Stripe credentials are read from the central database, not from here.
+  BILLING_GATEWAY: stripe
+
+  # TRAEFIK_DYNAMIC_PATH is deliberately unset. TenantsSyncRoutes falls back to
+  # its default of /traefik-dynamic, which the `web` service binds to Traefik's
+  # real watched directory below.
+
+x-hrm-volumes: &hrm-volumes
+  # KEEP THIS NAME. `hrm-storage` (hyphen) is a different, empty volume; the
+  # live data is in hrm-prod_hrm_storage. Mounting the wrong one looks exactly
+  # like every customer upload being destroyed.
+  - hrm_storage:/var/www/html/storage
+  # Bind-mounted so addon enable/disable survives an image rebuild.
+  # Host file must be chown 33:33 (the image runs as www-data).
+  - ./modules_statuses.json:/var/www/html/modules_statuses.json
+
+services:
+
+  web:
+    build:
+      context: ./src
+    image: hrm-app:saas
+    pull_policy: never
+    container_name: hrm_web
+    restart: unless-stopped
+    environment: *hrm-env
+    volumes:
+      - hrm_storage:/var/www/html/storage
+      - ./modules_statuses.json:/var/www/html/modules_statuses.json
+      # Per-tenant Traefik routers are written here by `artisan tenants:sync-routes`.
+      # Traefik watches this directory (it mounts the same host path at
+      # /etc/traefik/dynamic, providers.file.watch=true) and issues a
+      # certificate per tenant host. This bind is load-bearing: remove it and
+      # no new tenant ever gets a route or a certificate.
+      - /srv/tawseel-shared/traefik/dynamic:/traefik-dynamic:rw
+    networks:
+      - tawseel_proxy
+    labels:
+      - "traefik.enable=true"
+      # Apex + www only. Tenant subdomains get their own router file (see above) so
+      # each one can obtain a certificate: the shared resolver uses an HTTP-01
+      # challenge, which cannot issue a wildcard.
+      - "traefik.http.routers.hrm.rule=Host(`kafaatk.com`) || Host(`www.kafaatk.com`)"
+      - "traefik.http.routers.hrm.entrypoints=websecure"
+      - "traefik.http.routers.hrm.tls=true"
+      # `letsencrypt` is HTTP-01 and is one of only two resolvers the shared
+      # Traefik defines (the other is `staging`). There is no DNS-01 resolver
+      # and no wildcard certificate on this box.
+      - "traefik.http.routers.hrm.tls.certresolver=letsencrypt"
+      # www is a central domain, so without this redirect it would serve the
+      # landing page on a second canonical host.
+      # NOTE $${1}, not ${1} - Compose interpolates a single $ and would
+      # silently substitute an empty capture group.
+      - "traefik.http.routers.hrm.middlewares=hrm-www-to-apex"
+      - "traefik.http.middlewares.hrm-www-to-apex.redirectregex.regex=^https://www\\.kafaatk\\.com/(.*)"
+      - "traefik.http.middlewares.hrm-www-to-apex.redirectregex.replacement=https://kafaatk.com/$${1}"
+      - "traefik.http.middlewares.hrm-www-to-apex.redirectregex.permanent=true"
+      - "traefik.http.services.hrm.loadbalancer.server.port=8080"
+
+  # Per-minute scheduler. Auto-checkout, user-status checks, the import queue
+  # worker, tenants:sync-routes and the billing sweeps are all in
+  # routes/console.php and only run if this container is alive.
+  scheduler:
+    image: hrm-app:saas
+    pull_policy: never
+    container_name: hrm_scheduler
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "while true; do php /var/www/html/artisan schedule:run --no-interaction; sleep 60; done"
+    environment: *hrm-env
+    volumes: *hrm-volumes
+    networks:
+      - tawseel_proxy
+    # The base image's healthcheck curls :8080, which only `web` serves.
+    healthcheck:
+      disable: true
+
+  # Works the `default` queue only. `import` is covered by a scheduled
+  # `queue:work --queue=import` in routes/console.php. `deferred-optimize` is
+  # deliberately NOT worked - draining it OOM-loops the worker.
+  queue:
+    image: hrm-app:saas
+    pull_policy: never
+    container_name: hrm_queue
+    restart: unless-stopped
+    entrypoint: ["php", "/var/www/html/artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90"]
+    environment: *hrm-env
+    volumes: *hrm-volumes
+    networks:
+      - tawseel_proxy
+    healthcheck:
+      disable: true
+
+volumes:
+  # Already exists as hrm-prod_hrm_storage and holds live customer uploads.
+  hrm_storage:
+
+networks:
+  tawseel_proxy:
+    external: true

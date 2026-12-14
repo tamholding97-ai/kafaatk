@@ -1,0 +1,44 @@
+{
+    "name": "Bulletin",
+    "version": "1.0.0",
+    "steps": [
+        {
+            "type": "enable",
+            "title": "Enable Module",
+            "description": "Activating the Bulletin module in your system. This will enable company-wide announcements and internal news distribution.",
+            "icon": "las la-toggle-on"
+        },
+        {
+            "type": "migrate",
+            "title": "Database Setup",
+            "description": "Creating necessary database tables for bulletin management. This includes the bulletins table for storing announcements and news.",
+            "icon": "las la-database",
+            "options": {
+                "force": true
+            }
+        },
+        {
+            "type": "optimize",
+            "title": "Clear Cache",
+            "description": "Clearing application cache to ensure all bulletin routes and configurations are properly loaded.",
+            "icon": "las la-sync"
+        }
+    ],
+    "uninstall_steps": [
+        {
+            "type": "disable",
+            "title": "Disable Module",
+            "description": "Deactivating the Bulletin module from your system. Bulletin features will no longer be available.",
+            "icon": "las la-toggle-off"
+        },
+        {
+            "type": "migrate_rollback",
+            "title": "Rollback Database",
+            "description": "Removing database tables created by the Bulletin module. This will delete all bulletins and announcements.",
+            "icon": "las la-undo",
+            "options": {
+                "force": true
+            }
+        }
+    ]
+}

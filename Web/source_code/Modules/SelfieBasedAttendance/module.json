@@ -1,0 +1,19 @@
+{
+    "name": "SelfieBasedAttendance",
+    "title": "Selfie Based Attendance",
+    "alias": "selfiebasedattendance",
+    "description": "Capture and Verify Attendance with Facial Recognition Selfies",
+    "keywords": [
+        "selfie-based-attendance",
+        "attendance",
+        "facial-recognition",
+        "selfie",
+        "biometric",
+        "photo-verification"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\SelfieBasedAttendance\\Providers\\SelfieBasedAttendanceServiceProvider"
+    ],
+    "files": []
+}

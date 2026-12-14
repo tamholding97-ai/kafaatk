@@ -1,0 +1,15 @@
+{
+    "employee_performance": {
+        "menu_order": 15,
+        "permissions": {
+            "employee_performance": {
+                "performance": {
+                    "read": "performance_read",
+                    "create": "performance_create",
+                    "update": "performance_update",
+                    "delete": "performance_delete"
+                }
+            }
+        }
+    }
+}

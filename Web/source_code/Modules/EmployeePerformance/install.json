@@ -1,0 +1,54 @@
+{
+    "name": "EmployeePerformance",
+    "version": "1.0.0",
+    "steps": [
+        {
+            "type": "enable",
+            "title": "Enable Module",
+            "description": "Activating the Employee Performance module in your system. This enables KPI tracking, performance metrics, and employee evaluation capabilities.",
+            "icon": "las la-toggle-on"
+        },
+        {
+            "type": "migrate",
+            "title": "Database Setup",
+            "description": "Creating necessary database tables for performance management. This includes tables for KPIs, metrics, and performance reviews.",
+            "icon": "las la-database",
+            "options": {
+                "force": true
+            }
+        },
+        {
+            "type": "seed",
+            "title": "Seed Initial Data",
+            "description": "Populating the database with default performance metrics, KPI templates, and sample evaluation criteria.",
+            "icon": "las la-seedling",
+            "options": {
+                "force": true
+            },
+            "condition": "demo_or_required"
+        },
+        {
+            "type": "optimize",
+            "title": "Clear Cache",
+            "description": "Clearing application cache to ensure all performance tracking routes and configurations are properly loaded.",
+            "icon": "las la-sync"
+        }
+    ],
+    "uninstall_steps": [
+        {
+            "type": "disable",
+            "title": "Disable Module",
+            "description": "Deactivating the Employee Performance module from your system. Performance tracking will no longer be available.",
+            "icon": "las la-toggle-off"
+        },
+        {
+            "type": "migrate_rollback",
+            "title": "Rollback Database",
+            "description": "Removing database tables created by the Employee Performance module. This will delete all performance data and KPIs.",
+            "icon": "las la-undo",
+            "options": {
+                "force": true
+            }
+        }
+    ]
+}

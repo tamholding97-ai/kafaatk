@@ -1,0 +1,27 @@
+{
+    "name": "onesttech/apiversion1",
+    "description": "",
+    "authors": [
+        {
+            "name": "Onesttech",
+            "email": "support@onesttech.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\ApiVersion1\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\ApiVersion1\\Tests\\": "tests/"
+        }
+    }
+}

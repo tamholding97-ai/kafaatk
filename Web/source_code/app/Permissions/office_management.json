@@ -1,0 +1,77 @@
+{
+    "office_management": {
+        "menu_order": 3,
+        "permissions": {
+            "office_management": {
+                "branch": {
+                    "read": "branch_read",
+                    "create": "branch_create",
+                    "update": "branch_update",
+                    "delete": "branch_delete",
+                    "branch_switch": "branch_switch"
+                },
+                "role": {
+                    "read": "role_read",
+                    "create": "role_create",
+                    "update": "role_update",
+                    "delete": "role_delete"
+                },
+                "department": {
+                    "read": "department_read",
+                    "create": "department_create",
+                    "update": "department_update",
+                    "delete": "department_delete"
+                },
+                "designation": {
+                    "read": "designation_read",
+                    "create": "designation_create",
+                    "update": "designation_update",
+                    "delete": "designation_delete"
+                },
+                "notice": {
+                    "read": "notice_read",
+                    "create": "notice_create",
+                    "update": "notice_update",
+                    "delete": "notice_delete"
+                }
+            },
+            "official_document": {
+                "official_document_type": {
+                    "read": "official_document_type_read",
+                    "create": "official_document_type_create",
+                    "update": "official_document_type_update",
+                    "delete": "official_document_type_delete"
+                },
+                "official_document_request": {
+                    "read": "official_document_request_read",
+                    "create": "official_document_request_create",
+                    "update": "official_document_request_update",
+                    "delete": "official_document_request_delete"
+                }
+            },
+            "employee_actions": {
+                "promotion": {
+                    "read": "promotion_read",
+                    "create": "promotion_create",
+                    "update": "promotion_update",
+                    "delete": "promotion_delete"
+                },
+                "resignation": {
+                    "read": "resignation_read",
+                    "create": "resignation_create",
+                    "update": "resignation_update",
+                    "delete": "resignation_delete"
+                },
+                "termination": {
+                    "read": "termination_read",
+                    "create": "termination_create",
+                    "update": "termination_update",
+                    "delete": "termination_delete"
+                },
+                "probation_salary_review": {
+                    "read": "probation_salary_review_read"
+                }
+            }
+        }
+    }
+}

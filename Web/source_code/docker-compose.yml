@@ -1,0 +1,184 @@
+# ============================================================================
+#  REFERENCE ONLY — NOT THE DEPLOYED STACK.  DO NOT RUN THIS ON THE SERVER.
+# ============================================================================
+#
+# The production stack is deploy/hrm-prod/docker-compose.yml, which runs from
+# /srv/hrm-prod/ on 147.93.56.103. This file is a generic single-directory
+# reference for standing the app up elsewhere.
+#
+# It MATTERS that you know the difference, because the deploy rsyncs this tree
+# to /srv/hrm-prod/src/ — so this file lands on the production host. Running
+# `docker compose up -d` from that directory starts a SECOND compose project
+# alongside the live one:
+#
+#   - It declares `hrm-storage` (hyphen). The live data is in the `hrm_storage`
+#     (underscore) volume, i.e. hrm-prod_hrm_storage. The new project would
+#     create an empty src_hrm-storage and mount it over /var/www/html/storage:
+#     every avatar, selfie, ID document and receipt would appear destroyed.
+#   - It sets no container_name, but TenantsSyncRoutes hardcodes the tenant
+#     backend as http://hrm_web:8080, so tenants would not reach it anyway.
+#   - Its Traefik labels reuse the router name `hrm`, so Traefik would see two
+#     definitions of the same router and the apex would flap.
+#
+# Two fatal TLS defaults were corrected here on 2026-10-08 (they pointed at a
+# `letsencrypt-dns` resolver that does not exist and requested a wildcard SAN
+# that HTTP-01 cannot issue). See docs/handover/06-deployment.md.
+# ============================================================================
+
+# TrustedHRM — multi-tenant SaaS, behind the shared Traefik on the smart-solutions VPS.
+#
+# The one thing that differs from a single-domain deployment: this app answers on the
+# apex AND on every tenant subdomain, so the router must match a wildcard and the
+# certificate must COVER a wildcard. Both are below.
+#
+#   kafaatk.com          -> central app  (signup, billing, operator panel)
+#   <tenant>.kafaatk.com -> the HRM app for that tenant
+#
+# Usage:
+#   docker compose up -d --build
+#
+services:
+  hrm:
+    build: .
+    image: trustedhrm:latest
+    restart: unless-stopped
+
+    # No `ports:` on purpose. The container is reachable only through Traefik on the
+    # proxy network, which is what makes trusting X-Forwarded-* safe (see
+    # bootstrap/app.php: trustProxies is scoped to the Docker proxy range, not '*').
+    expose:
+      - "8080"
+
+    env_file: [.env]
+
+    environment:
+      # Must match config/tenancy_domains.php and config/tenancy.php.
+      TENANCY_ROOT_DOMAIN: ${TENANCY_ROOT_DOMAIN:-kafaatk.com}
+      APP_URL: https://${TENANCY_ROOT_DOMAIN:-kafaatk.com}
+
+      # Central database. Tenant databases are created per tenant as tenant_<id>,
+      # using the same server and credentials (config/database.php tenant_template).
+      DB_CONNECTION: central
+      CENTRAL_DB_HOST: ${DB_HOST}
+      CENTRAL_DB_DATABASE: ${CENTRAL_DB_DATABASE:-kafaat_central}
+      CENTRAL_DB_USERNAME: ${DB_USERNAME}
+      CENTRAL_DB_PASSWORD: ${DB_PASSWORD}
+      TENANT_DB_HOST: ${DB_HOST}
+      TENANT_DB_USERNAME: ${DB_USERNAME}
+      TENANT_DB_PASSWORD: ${DB_PASSWORD}
+
+      # MUST stay unset/null. A leading-dot cookie domain (.kafaatk.com) would make a
+      # single session valid on EVERY tenant subdomain - one login, every workspace.
+      # Host-only cookies are what keep tenant sessions separate.
+      SESSION_DOMAIN: ""
+
+    volumes:
+      # Uploads live under storage/tenant<id>/ (FilesystemTenancyBootstrapper), and
+      # backups under storage/app/backups/tenants/. Both must survive a redeploy.
+      - hrm-storage:/var/www/html/storage
+      # _trans() appends missing translation keys at runtime, so lang/ is writable.
+      - hrm-lang:/var/www/html/lang
+
+    networks: [proxy]
+
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK:-proxy}
+      - traefik.http.services.hrm.loadbalancer.server.port=8080
+
+      # Match the apex, www, AND every tenant subdomain.
+      #
+      # HostRegexp is required: tenants are created at runtime, so the router cannot
+      # enumerate hostnames. Traefik v3 regex syntax.
+      - >-
+        traefik.http.routers.hrm.rule=Host(`${TENANCY_ROOT_DOMAIN:-kafaatk.com}`)
+        || HostRegexp(`^.+\.${TENANCY_ROOT_DOMAIN:-kafaatk.com}$`)
+      - traefik.http.routers.hrm.entrypoints=websecure
+      - traefik.http.routers.hrm.tls=true
+
+      # WILDCARD CERTIFICATE.
+      #
+      # These two lines are the whole reason a plain setup fails on subdomains: without
+      # them Traefik requests a cert for the apex only, and https://acme.kafaatk.com
+      # fails the TLS handshake before any HTTP is exchanged.
+      #
+      # The resolver MUST use a DNS-01 challenge - HTTP-01 cannot issue wildcards.
+      # See DEPLOYMENT.md for the Traefik-side resolver config.
+      # Default corrected from `letsencrypt-dns` (no such resolver exists) to
+      # `letsencrypt`, the shared HTTP-01 resolver that actually issues certs.
+      - traefik.http.routers.hrm.tls.certresolver=${CERT_RESOLVER:-letsencrypt}
+      - traefik.http.routers.hrm.tls.domains[0].main=${TENANCY_ROOT_DOMAIN:-kafaatk.com}
+      # Wildcard SAN removed: it is only valid with a DNS-01 resolver, which this
+      # deployment does not have. With HTTP-01 the request fails and the router
+      # ends up with no certificate at all. Tenant hosts are covered individually
+      # by the file provider that `artisan tenants:sync-routes` writes.
+      # - traefik.http.routers.hrm.tls.domains[0].sans=*.${TENANCY_ROOT_DOMAIN:-kafaatk.com}
+
+      # Plain HTTP -> HTTPS, same wildcard match.
+      - >-
+        traefik.http.routers.hrm-http.rule=Host(`${TENANCY_ROOT_DOMAIN:-kafaatk.com}`)
+        || HostRegexp(`^.+\.${TENANCY_ROOT_DOMAIN:-kafaatk.com}$`)
+      - traefik.http.routers.hrm-http.entrypoints=web
+      - traefik.http.routers.hrm-http.middlewares=hrm-https
+      - traefik.http.middlewares.hrm-https.redirectscheme.scheme=https
+      - traefik.http.middlewares.hrm-https.redirectscheme.permanent=true
+
+  # Queue worker.
+  #
+  # A separate container, not a background process in the web container: tenant context
+  # travels inside each job payload (QueueTenancyBootstrapper), so one worker safely
+  # drains jobs for every tenant. Without a worker, provisioning and notifications never
+  # run - the default queue has no scheduled fallback.
+  worker:
+    build: .
+    image: trustedhrm:latest
+    restart: unless-stopped
+    command: php artisan queue:work --queue=default,import --sleep=3 --tries=3 --max-time=3600
+    env_file: [.env]
+    environment:
+      TENANCY_ROOT_DOMAIN: ${TENANCY_ROOT_DOMAIN:-kafaatk.com}
+      DB_CONNECTION: central
+      CENTRAL_DB_HOST: ${DB_HOST}
+      CENTRAL_DB_DATABASE: ${CENTRAL_DB_DATABASE:-kafaat_central}
+      CENTRAL_DB_USERNAME: ${DB_USERNAME}
+      CENTRAL_DB_PASSWORD: ${DB_PASSWORD}
+      TENANT_DB_HOST: ${DB_HOST}
+      TENANT_DB_USERNAME: ${DB_USERNAME}
+      TENANT_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - hrm-storage:/var/www/html/storage
+      - hrm-lang:/var/www/html/lang
+    networks: [proxy]
+    depends_on: [hrm]
+
+  # Scheduler. Drives the per-tenant fan-out in routes/console.php.
+  scheduler:
+    build: .
+    image: trustedhrm:latest
+    restart: unless-stopped
+    command: php artisan schedule:work
+    env_file: [.env]
+    environment:
+      TENANCY_ROOT_DOMAIN: ${TENANCY_ROOT_DOMAIN:-kafaatk.com}
+      DB_CONNECTION: central
+      CENTRAL_DB_HOST: ${DB_HOST}
+      CENTRAL_DB_DATABASE: ${CENTRAL_DB_DATABASE:-kafaat_central}
+      CENTRAL_DB_USERNAME: ${DB_USERNAME}
+      CENTRAL_DB_PASSWORD: ${DB_PASSWORD}
+      TENANT_DB_HOST: ${DB_HOST}
+      TENANT_DB_USERNAME: ${DB_USERNAME}
+      TENANT_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - hrm-storage:/var/www/html/storage
+      - hrm-lang:/var/www/html/lang
+    networks: [proxy]
+    depends_on: [hrm]
+
+volumes:
+  hrm-storage:
+  hrm-lang:
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-proxy}

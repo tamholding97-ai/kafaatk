@@ -1,0 +1,44 @@
+{
+    "name": "EmployeeDocuments",
+    "version": "1.0.0",
+    "steps": [
+        {
+            "type": "enable",
+            "title": "Enable Module",
+            "description": "Activating the Employee Documents module in your system. This enables secure document storage and management with access controls for employee records.",
+            "icon": "las la-toggle-on"
+        },
+        {
+            "type": "migrate",
+            "title": "Database Setup",
+            "description": "Creating necessary database tables for document management. This includes tables for document types, documents, user documents, document requests, and settings.",
+            "icon": "las la-database",
+            "options": {
+                "force": true
+            }
+        },
+        {
+            "type": "optimize",
+            "title": "Clear Cache",
+            "description": "Clearing application cache to ensure all document management routes and configurations are properly loaded.",
+            "icon": "las la-sync"
+        }
+    ],
+    "uninstall_steps": [
+        {
+            "type": "disable",
+            "title": "Disable Module",
+            "description": "Deactivating the Employee Documents module from your system. Document management features will no longer be available.",
+            "icon": "las la-toggle-off"
+        },
+        {
+            "type": "migrate_rollback",
+            "title": "Rollback Database",
+            "description": "Removing database tables created by the Employee Documents module. This will delete all document types, documents, and requests.",
+            "icon": "las la-undo",
+            "options": {
+                "force": true
+            }
+        }
+    ]
+}

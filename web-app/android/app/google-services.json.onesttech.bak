@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "725050489181",
+    "project_id": "kafaat-hrm",
+    "storage_bucket": "kafaat-hrm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:725050489181:android:22c53bd2427a556367d0b4",
+        "android_client_info": {
+          "package_name": "com.onesttech.trusted_hrm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHPiccPKN0lfonR3jirtakz_2_S1J7w6Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

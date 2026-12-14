@@ -1,0 +1,21 @@
+{
+    "employee_rewards": {
+        "menu_order": 15,
+        "permissions": {
+            "employee_rewards": {
+                "award_type": {
+                    "read": "award_type_read",
+                    "create": "award_type_create",
+                    "update": "award_type_update",
+                    "delete": "award_type_delete"
+                },
+                "award": {
+                    "read": "award_read",
+                    "create": "award_create",
+                    "update": "award_update",
+                    "delete": "award_delete"
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+# Release signing for the Kafaat app.
+#
+# android/app/build.gradle.kts loads this at configure time. Without it the
+# release signingConfig is left empty and `flutter build apk --release`
+# produces an unsigned APK that no device will install.
+#
+# storeFile is resolved relative to android/app/, which is why it starts with
+# `../` even though the keystore sits next to this file in android/.
+#
+# NOTE: this file and the keystore beside it are deliberately NOT git-ignored,
+# at the owner's instruction, so a clean checkout can build a release APK.
+# Anyone holding both can sign an application that Android will accept as an
+# update to this one.
+storePassword=vGd7x8qdpXwHwXoUMnMELR0FLADv
+keyPassword=vGd7x8qdpXwHwXoUMnMELR0FLADv
+keyAlias=kafaat
+storeFile=../trusted-hrm-upload-key.jks

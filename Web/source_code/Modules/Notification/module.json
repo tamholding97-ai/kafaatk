@@ -1,0 +1,19 @@
+{
+    "name": "Notification",
+    "title": "Notification",
+    "alias": "notification",
+    "author": "onesttech",
+    "description": "Send Real-Time Notifications for Leaves, Notices, and System Updates",
+    "keywords": [
+        "notification",
+        "alerts",
+        "leave",
+        "notice",
+        "ticket"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\Notification\\Providers\\NotificationServiceProvider"
+    ],
+    "files": []
+}

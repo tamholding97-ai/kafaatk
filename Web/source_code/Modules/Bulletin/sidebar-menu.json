@@ -1,0 +1,19 @@
+[
+    {
+        "group": "HRM",
+        "items": [
+            {
+                "position": 10,
+                "icon": "deviceMessage",
+                "title": "Bulletin",
+                "route": "bulletins.index",
+                "activeRoutes": [
+                    "bulletins.index",
+                    "bulletins.create",
+                    "bulletins.edit"
+                ],
+                "permission": "bulletin_read"
+            }
+        ]
+    }
+]

@@ -1,0 +1,44 @@
+{
+    "name": "SelfieBasedAttendance",
+    "version": "1.0.0",
+    "steps": [
+        {
+            "type": "enable",
+            "title": "Enable Module",
+            "description": "Activating the Selfie-Based Attendance module in your system. This enables photo verification for attendance tracking with facial recognition.",
+            "icon": "las la-toggle-on"
+        },
+        {
+            "type": "migrate",
+            "title": "Database Setup",
+            "description": "Creating necessary database tables for selfie-based attendance. This includes tables for storing selfie photos and verification logs.",
+            "icon": "las la-database",
+            "options": {
+                "force": true
+            }
+        },
+        {
+            "type": "optimize",
+            "title": "Clear Cache",
+            "description": "Clearing application cache to ensure all selfie attendance routes and configurations are properly loaded.",
+            "icon": "las la-sync"
+        }
+    ],
+    "uninstall_steps": [
+        {
+            "type": "disable",
+            "title": "Disable Module",
+            "description": "Deactivating the Selfie-Based Attendance module from your system. Photo verification attendance will no longer be available.",
+            "icon": "las la-toggle-off"
+        },
+        {
+            "type": "migrate_rollback",
+            "title": "Rollback Database",
+            "description": "Removing database tables created by the Selfie-Based Attendance module. This will delete all selfie photos and verification logs.",
+            "icon": "las la-undo",
+            "options": {
+                "force": true
+            }
+        }
+    ]
+}

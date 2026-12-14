@@ -1,0 +1,15 @@
+{
+    "selfie_based_attendance": {
+        "menu_order": 29,
+        "permissions": {
+            "selfie_based_attendance": {
+                "selfie_based_attendance": {
+                    "read": "selfie_based_attendance_read",
+                    "create": "selfie_based_attendance_create",
+                    "update": "selfie_based_attendance_update",
+                    "delete": "selfie_based_attendance_delete"
+                }
+            }
+        }
+    }
+}

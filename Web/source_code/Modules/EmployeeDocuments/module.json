@@ -1,0 +1,20 @@
+{
+    "name": "EmployeeDocuments",
+    "title": "Employee Documents",
+    "alias": "employeedocuments",
+    "author": "Onesttech",
+    "description": "Store and Manage Employee Documents with Secure Access Controls",
+    "keywords": [
+        "employee-documents",
+        "documents",
+        "file-management",
+        "secure-storage",
+        "document-control",
+        "employee-records"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\EmployeeDocuments\\Providers\\EmployeeDocumentsServiceProvider"
+    ],
+    "files": []
+}

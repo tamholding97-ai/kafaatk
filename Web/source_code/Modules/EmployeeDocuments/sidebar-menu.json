@@ -1,0 +1,50 @@
+[
+    {
+        "group": "common",
+        "items": [
+            {
+                "icon": "cpu",
+                "title": "Self Service",
+                "permission": null,
+                "isProAddon": true,
+                "items": [
+                    {
+                        "route": "document-request.index",
+                        "position": 2,
+                        "activeRoutes": [
+                            "document-request.index",
+                            "document-request.create",
+                            "document-request.edit",
+                            "document-request.approve.form"
+                        ],
+                        "label": "Document Request",
+                        "permission": "official_document_request_read",
+                        "isProAddon": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "group": "Administration",
+        "items": [
+            {
+                "icon": "cpu",
+                "title": "HRM Setup",
+                "permission": null,
+                "items": [
+                    {
+                        "route": "documents.types.index",
+                        "position": 3,
+                        "activeRoutes": [
+                            "documents.types.*"
+                        ],
+                        "label": "Document Types",
+                        "permission": "official_document_type_read",
+                        "isProAddon": true
+                    }
+                ]
+            }
+        ]
+    }
+]

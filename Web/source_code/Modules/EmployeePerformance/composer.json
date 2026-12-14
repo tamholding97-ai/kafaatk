@@ -1,0 +1,30 @@
+{
+    "name": "onesttech/employeeperformance",
+    "description": "",
+    "authors": [
+        {
+            "name": "Onesttech",
+            "email": "support@onesttech.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\EmployeePerformance\\": "app/",
+            "Modules\\EmployeePerformance\\Database\\Factories\\": "database/factories/",
+            "Modules\\EmployeePerformance\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\EmployeePerformance\\Tests\\": "tests/"
+        }
+    }
+}

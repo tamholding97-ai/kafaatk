@@ -1,0 +1,30 @@
+{
+    "name": "Onesttech/employeerewards",
+    "description": "",
+    "authors": [
+        {
+            "name": "Onesttech",
+            "email": "support@onesttech.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\EmployeeRewards\\": "app/",
+            "Modules\\EmployeeRewards\\Database\\Factories\\": "database/factories/",
+            "Modules\\EmployeeRewards\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\EmployeeRewards\\Tests\\": "tests/"
+        }
+    }
+}

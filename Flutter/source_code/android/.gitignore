@@ -1,0 +1,19 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# key.properties and the .jks are deliberately TRACKED, at the owner's
+# instruction, so a clean checkout can produce a signed release APK without
+# any out-of-band setup.
+#
+# The trade-off, stated plainly: anyone with access to this repository can sign
+# an application that Android will accept as an update to this one. Treat repo
+# access as equivalent to release-signing authority. If the app is ever
+# published and the repo is ever shared more widely, this decision should be
+# revisited BEFORE that happens - a published app's signing key can never be
+# changed.

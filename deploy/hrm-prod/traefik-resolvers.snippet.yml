@@ -1,0 +1,69 @@
+# APPEND to /srv/shared/traefik/traefik.yml, under the existing
+# `certificatesResolvers:` key. Purely additive - `staging` and `letsencrypt`
+# keep working for every other service on the box.
+#
+# Requires ONE Traefik restart: the static config is read at process start and
+# is not watched (providers.file.watch covers /etc/traefik/dynamic only).
+# tawseel_traefik owns :80 and :443 for the whole VPS, so during the restart
+# kafaatk.com, every *.tawseelapp.com host, pma and portainer all return
+# ECONNREFUSED. Image is local, no depends_on, ACME store is a volume:
+# expect 2-5 seconds, budget 30. Certificates are NOT re-issued.
+#
+# This restart happens once, ahead of the maintenance window, and is not part
+# of any rollback path - an unused resolver is inert.
+
+  # Dry run only. Prove the Hostinger DNS credentials and propagation work
+  # against Let's Encrypt STAGING before spending a production rate limit.
+  # Production allows 50 certs/domain/week but only 5 DUPLICATES for an
+  # identical SAN set, and wildcard DNS-01 debugging burns duplicates fastest.
+  staging-dns:
+    acme:
+      email: ahmedhabeeb1117@gmail.com
+      storage: /acme/staging-dns.json
+      caServer: https://acme-staging-v02.api.letsencrypt.org/directory
+      dnsChallenge:
+        provider: hostinger
+        resolvers:
+          - "1.1.1.1:53"
+          - "8.8.8.8:53"
+        propagation:
+          delayBeforeChecks: 30s
+
+  letsencrypt-dns:
+    acme:
+      email: ahmedhabeeb1117@gmail.com
+      # /acme, NOT /letsencrypt. The volume is `traefik_acme:/acme`, matching
+      # the existing staging.json and letsencrypt.json. DEPLOYMENT.md §2 says
+      # /letsencrypt/acme-dns.json, which would land on the container's
+      # ephemeral layer - so every restart would re-issue and burn the rate
+      # limit until it locked out.
+      storage: /acme/letsencrypt-dns.json
+      dnsChallenge:
+        provider: hostinger
+        resolvers:
+          - "1.1.1.1:53"
+          - "8.8.8.8:53"
+        propagation:
+          # `propagation.delayBeforeChecks`, not the deprecated
+          # `delayBeforeCheck` that DEPLOYMENT.md §2 uses.
+          delayBeforeChecks: 30s
+
+# --- also required, in /srv/shared/docker-compose.yml, traefik.environment ---
+#
+#   - HOSTINGER_API_TOKEN=${HOSTINGER_API_TOKEN}
+#   - HOSTINGER_PROPAGATION_TIMEOUT=300
+#   - HOSTINGER_POLLING_INTERVAL=10
+#
+# HOSTINGER_API_TOKEN, not HOSTINGER_API_KEY. lego v5.3.1 reads
+# `HOSTINGER_API_TOKEN` (EnvAPIToken) and hard-fails resolver construction
+# without it; DEPLOYMENT.md §2 names the wrong variable.
+#
+# The 300s propagation timeout overrides lego's 60s default: the zone's SOA
+# minimum TTL is 600s, and 60s is not enough headroom for a first issuance.
+#
+# Put the token itself in /srv/shared/.env (mode 600). Generate it in hPanel
+# under Account -> API with DNS zone read+write scope only.
+#
+# Verified available: Traefik v3.6 bundles go-acme/lego v5.3.1, and lego added
+# the `hostinger` provider in v4.27.0. kafaatk.com's nameservers are
+# byte/pixel.dns-parking.com (Hostinger), so the API is the right one.

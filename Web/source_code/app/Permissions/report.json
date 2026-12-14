@@ -1,0 +1,15 @@
+{
+    "report": {
+        "menu_order": 9,
+        "permissions": {
+            "report": {
+                "report": {
+                    "leave_report": "leave_report_read",
+                    "tally_attendance_report": "tally_attendance_report_read",
+                    "monthly_worksheet_report": "monthly_worksheet_report_read",
+                    "monthly_timesheet_report": "monthly_timesheet_read"
+                }
+            }
+        }
+    }
+}

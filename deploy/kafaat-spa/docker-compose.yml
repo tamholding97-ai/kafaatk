@@ -1,0 +1,44 @@
+# Deployed to /srv/kafaat-spa/ on the smart-solutions VPS, alongside
+# /srv/hrm-prod/ and sharing the same external Traefik network.
+#
+#   rsync -az --delete <repo>/web-app/build/web/ deploy@147.93.56.103:/srv/kafaat-spa/build/web/
+#   rsync -az <repo>/deploy/kafaat-spa/{Dockerfile,nginx.conf,docker-compose.yml} \
+#         deploy@147.93.56.103:/srv/kafaat-spa/
+#   ssh deploy@147.93.56.103 'cd /srv/kafaat-spa && docker compose build && docker compose up -d'
+
+services:
+  spa:
+    build: .
+    image: kafaat-spa:1
+    pull_policy: never
+    container_name: kafaat_spa
+    restart: unless-stopped
+    networks: [tawseel_proxy]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=tawseel_proxy"
+
+      - "traefik.http.routers.kafaat-spa.rule=Host(`app.kafaatk.com`)"
+      - "traefik.http.routers.kafaat-spa.entrypoints=websecure"
+      - "traefik.http.routers.kafaat-spa.tls=true"
+
+      # HTTP-01 for this exact host - deliberately NOT the wildcard DNS-01
+      # resolver. This decouples the SPA from the wildcard work entirely: it
+      # can ship and be proven before *.kafaatk.com exists, and a wildcard
+      # renewal failure can never take the SPA down with it.
+      - "traefik.http.routers.kafaat-spa.tls.certresolver=letsencrypt"
+
+      # MUST be higher than the Laravel router.
+      #
+      # Once hrm_web carries HostRegexp(`^.+\.kafaatk\.com$`) it matches
+      # app.kafaatk.com too, and Traefik v3 orders routers by RULE LENGTH when
+      # priority is unset - so that much longer rule would win and this host
+      # would serve the workspace-not-found 404. Keep hrm at 1000 and the
+      # generated per-tenant router at 500.
+      - "traefik.http.routers.kafaat-spa.priority=3000"
+
+      - "traefik.http.services.kafaat-spa.loadbalancer.server.port=8080"
+
+networks:
+  tawseel_proxy:
+    external: true

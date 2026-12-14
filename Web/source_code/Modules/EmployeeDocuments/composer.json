@@ -1,0 +1,30 @@
+{
+    "name": "onesttech/employeedocuments",
+    "description": "",
+    "authors": [
+        {
+            "name": "Onesttech",
+            "email": "support@onesttech.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\EmployeeDocuments\\": "app/",
+            "Modules\\EmployeeDocuments\\Database\\Factories\\": "database/factories/",
+            "Modules\\EmployeeDocuments\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\EmployeeDocuments\\Tests\\": "tests/"
+        }
+    }
+}

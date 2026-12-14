@@ -1,0 +1,58 @@
+{
+    "employee": {
+        "menu_order": 2,
+        "permissions": {
+            "employee": {
+                "dashboard": {
+                    "admin": "admin_dashboard",
+                    "hr": "hr_dashboard",
+                    "staff": "staff_dashboard"
+                },
+                "employee": {
+                    "create": "user_create",
+                    "update": "user_update",
+                    "delete": "user_delete",
+                    "user_restore": "user_restore",
+                    "password_update": "password_update",
+                    "permanent_delete": "user_permanent_delete",
+                    "employee_list_read": "employee_list_read",
+                    "password_reset_mail": "password_reset_mail",
+                    "user_permission_update": "user_permission_update"
+                },
+                "others": {
+                    "employee_directory_read": "employee_directory_read",
+                    "others_profile_visit": "profile_read"
+                }
+            },
+            "self_service": {
+                "support_ticket": {
+                    "create": "support_ticket_create",
+                    "delete": "support_ticket_delete",
+                    "see_ticket_requests": "support_ticket_manage",
+                    "view_all": "support_ticket_view_all"
+                },
+                "expense_claim": {
+                    "read": "expense_claim_read",
+                    "create": "expense_claim_create",
+                    "update": "expense_claim_update",
+                    "delete": "expense_claim_delete",
+                    "expense_claim_requests": "expense_claim_requests"
+                },
+                "note": {
+                    "read": "note_read",
+                    "create": "note_create",
+                    "update": "note_update",
+                    "delete": "note_delete"
+                }
+            },
+            "appointment": {
+                "appointment": {
+                    "read": "appointment_read",
+                    "create": "appointment_create",
+                    "update": "appointment_update",
+                    "delete": "appointment_delete"
+                }
+            }
+        }
+    }
+}

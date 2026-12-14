@@ -1,0 +1,81 @@
+/node_modules
+/public/hot
+/public/database-backups
+/public/storage
+/public/uploads
+/public/assets/tenant
+/public/modules
+/storage/*.key
+/storage/logs
+/storage/clockwork/*
+/resources/lang/*
+/vendor
+.env
+.env.backup
+.phpunit.result.cache
+docker-compose.override.yml
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/.idea
+/.vscode
+/__MACOSX
+/storage/app/*
+composer.lock
+/.cursor
+/.junie
+robots.txt
+
+# OS generated files #
+######################
+.DS_Store
+.DS_Store?
+**/.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Console Commands (Development Tools) #
+#######################################
+app/Console/Commands/FindUnusedClasses.php
+app/Console/Commands/FindUnusedMethods.php
+
+# Logs and databases #
+######################
+*.log
+*.sqlite
+
+# Compiled source #
+###################
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+
+# Packages #
+############
+# it's better to unpack these files and commit the raw source
+# git has its own built in compression methods
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+/.cursor
+/.github
+/.playwright-mcp
+/public/sample_file/
+/storage/debugbar
+
+# Per-tenant storage roots created by stancl's FilesystemTenancyBootstrapper
+# (storage/tenant<id>/...). These hold real tenant uploads - attendance
+# selfies, ID documents, payslips - and must never enter version control.
+/storage/tenant*

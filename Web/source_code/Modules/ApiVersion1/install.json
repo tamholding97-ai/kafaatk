@@ -1,0 +1,26 @@
+{
+    "name": "ApiVersion1",
+    "version": "1.0.0",
+    "steps": [
+        {
+            "type": "enable",
+            "title": "Enable Module",
+            "description": "Activating the API Version 1 module in your system. This will register the module and make RESTful API endpoints available for external integrations.",
+            "icon": "las la-toggle-on"
+        },
+        {
+            "type": "optimize",
+            "title": "Clear Cache",
+            "description": "Clearing application cache to ensure all API routes and configurations are properly loaded.",
+            "icon": "las la-sync"
+        }
+    ],
+    "uninstall_steps": [
+        {
+            "type": "disable",
+            "title": "Disable Module",
+            "description": "Deactivating the API Version 1 module from your system. API endpoints will no longer be accessible.",
+            "icon": "las la-toggle-off"
+        }
+    ]
+}

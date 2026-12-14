@@ -1,0 +1,28 @@
+[
+    {
+        "group": "HRM",
+        "items": [
+            {
+                "position": 9,
+                "icon": "crown2",
+                "title": "Rewards",
+                "permission": null,
+                "isProAddon": false,
+                "items": [
+                    {
+                        "route": "award_type.index",
+                        "activeRoutes": ["award_type.*"],
+                        "label": "Reward Types",
+                        "permission": "award_type_read"
+                    },
+                    {
+                        "route": "award.index",
+                        "activeRoutes": ["award.*"],
+                        "label": "Rewards",
+                        "permission": "award_read"
+                    }
+                ]
+            }
+        ]
+    }
+]

@@ -1,0 +1,29 @@
+{
+    "employee_documents": {
+        "menu_order": 11,
+        "permissions": {
+            "employee_documents": {
+                "official_document_type": {
+                    "read": "official_document_type_read",
+                    "create": "official_document_type_create",
+                    "update": "official_document_type_update",
+                    "delete": "official_document_type_delete"
+                },
+                "official_document_request": {
+                    "read": "official_document_request_read",
+                    "read_all": "official_document_request_read_all",
+                    "create": "official_document_request_create",
+                    "update": "official_document_request_update",
+                    "show": "official_document_request_show",
+                    "delete": "official_document_request_delete"
+                },
+                "employee_documents": {
+                    "read": "employee_documents_read",
+                    "create": "employee_documents_create",
+                    "update": "employee_documents_update",
+                    "delete": "employee_documents_delete"
+                }
+            }
+        }
+    }
+}

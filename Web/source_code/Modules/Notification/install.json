@@ -1,0 +1,54 @@
+{
+    "name": "Notification",
+    "version": "1.0.0",
+    "steps": [
+        {
+            "type": "enable",
+            "title": "Enable Module",
+            "description": "Activating the Notification module in your system. This enables system-wide notifications, alerts, and messaging features.",
+            "icon": "las la-toggle-on"
+        },
+        {
+            "type": "migrate",
+            "title": "Database Setup",
+            "description": "Creating necessary database tables for notification management. This includes tables for notifications, user preferences, and notification history.",
+            "icon": "las la-database",
+            "options": {
+                "force": true
+            }
+        },
+        {
+            "type": "seed",
+            "title": "Seed Initial Data",
+            "description": "Populating the database with default notification types, templates, and delivery channel configurations.",
+            "icon": "las la-seedling",
+            "options": {
+                "force": true
+            },
+            "condition": "demo_or_required"
+        },
+        {
+            "type": "optimize",
+            "title": "Clear Cache",
+            "description": "Clearing application cache to ensure all notification routes and configurations are properly loaded.",
+            "icon": "las la-sync"
+        }
+    ],
+    "uninstall_steps": [
+        {
+            "type": "disable",
+            "title": "Disable Module",
+            "description": "Deactivating the Notification module from your system. System notifications will no longer be available.",
+            "icon": "las la-toggle-off"
+        },
+        {
+            "type": "migrate_rollback",
+            "title": "Rollback Database",
+            "description": "Removing database tables created by the Notification module. This will delete all notification history and preferences.",
+            "icon": "las la-undo",
+            "options": {
+                "force": true
+            }
+        }
+    ]
+}

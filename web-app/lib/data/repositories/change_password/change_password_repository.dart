@@ -1,0 +1,161 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:on_hrm/configs/api_configs.dart';
+import 'package:on_hrm/core/models/change_password/change_password_model.dart';
+import 'package:on_hrm/data/service/api_response.dart';
+
+/// Repository for changing user password
+class ChangePasswordRepository {
+  /// Change Password
+  static Future<ApiResponse<ChangePasswordResponse>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    try {
+      if (kDebugMode) {
+        debugPrint('=== CHANGE PASSWORD REQUEST ===');
+        debugPrint('Current Password Length: ${currentPassword.length}');
+        debugPrint('New Password Length: ${newPassword.length}');
+      }
+
+      final requestData =
+          ChangePasswordRequest(
+            currentPassword: currentPassword,
+            password: newPassword,
+            passwordConfirmation: confirmPassword,
+          ).toJson();
+
+      var response = await ApiConfig.getDio()!.post(
+        "/change-password",
+        data: requestData,
+      );
+
+      if (kDebugMode) {
+        debugPrint('=== CHANGE PASSWORD RESPONSE ===');
+        debugPrint('Status Code: ${response.statusCode}');
+        debugPrint('Response Data: ${response.data}');
+      }
+
+      // Handle successful response
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        try {
+          // Parse the response
+          ChangePasswordResponse obj;
+          if (response.data is String) {
+            obj = changePasswordResponseFromJson(response.data);
+          } else {
+            obj = ChangePasswordResponse.fromJson(
+              response.data as Map<String, dynamic>,
+            );
+          }
+
+          if (kDebugMode) {
+            debugPrint('Parsed Response - Success: ${obj.success}');
+            debugPrint('Parsed Response - Message: ${obj.message}');
+          }
+
+          return ApiResponse(
+            httpCode: response.statusCode,
+            result: obj.success ?? false,
+            message: obj.message ?? 'Password changed successfully',
+            data: obj,
+          );
+        } catch (parseError, stackTrace) {
+          if (kDebugMode) {
+            debugPrint('Parse Error: $parseError');
+            debugPrint('Stack Trace: $stackTrace');
+          }
+          return ApiResponse(
+            httpCode: response.statusCode,
+            result: false,
+            message: 'Error parsing response: ${parseError.toString()}',
+          );
+        }
+      } else {
+        return ApiResponse(
+          httpCode: response.statusCode,
+          result: false,
+          message: 'Failed to change password',
+        );
+      }
+    } on DioException catch (e) {
+      if (kDebugMode) {
+        debugPrint('=== DIO EXCEPTION ===');
+        debugPrint('Type: ${e.type.name}');
+        debugPrint('Message: ${e.message}');
+        debugPrint('Response: ${e.response?.data}');
+      }
+
+      // Handle bad response (4xx, 5xx)
+      if (e.type == DioExceptionType.badResponse && e.response != null) {
+        try {
+          var errorData = e.response!.data;
+          String errorMessage = 'Failed to change password';
+
+          if (errorData is Map<String, dynamic>) {
+            if (errorData.containsKey('message')) {
+              errorMessage = errorData['message'];
+            } else if (errorData.containsKey('error')) {
+              errorMessage = errorData['error'];
+            } else if (errorData.containsKey('errors')) {
+              // Handle validation errors
+              var errors = errorData['errors'];
+              if (errors is Map) {
+                errorMessage = errors.values.first.toString();
+              }
+            }
+          }
+
+          return ApiResponse(
+            httpCode: e.response!.statusCode,
+            result: false,
+            message: errorMessage,
+          );
+        } catch (parseError) {
+          return ApiResponse(
+            httpCode: e.response?.statusCode,
+            result: false,
+            message: 'Server error. Please try again later.',
+          );
+        }
+      }
+
+      // Handle connection timeout
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        return ApiResponse(
+          httpCode: -1,
+          result: false,
+          message: 'Connection timeout. Please try again.',
+        );
+      }
+
+      // Handle connection error
+      if (e.type == DioExceptionType.connectionError) {
+        return ApiResponse(
+          httpCode: -1,
+          result: false,
+          message: 'No internet connection. Please check your network.',
+        );
+      }
+
+      return ApiResponse(
+        httpCode: -1,
+        result: false,
+        message: e.message ?? 'Connection error. Please try again.',
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('=== UNEXPECTED ERROR ===');
+        debugPrint('Error: $e');
+      }
+      return ApiResponse(
+        httpCode: -1,
+        result: false,
+        message: 'An unexpected error occurred: ${e.toString()}',
+      );
+    }
+  }
+}

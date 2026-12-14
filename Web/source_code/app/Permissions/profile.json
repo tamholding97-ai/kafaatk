@@ -1,0 +1,16 @@
+{
+    "profile": {
+        "menu_order": 12,
+        "permissions": {
+            "profile": {
+                "profile_menus": {
+                    "attendance_profile": "attendance_profile",
+                    "contract_profile": "contract_profile",
+                    "notice_profile": "notice_profile",
+                    "html_component_read": "html_component_read",
+                    "duty_calendar_read": "duty_calendar_read"
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "payroll": {
+        "menu_order": 27,
+        "permissions": {
+            "payroll": {
+                "payroll": {
+                    "read": "payroll_read",
+                    "create": "payroll_create",
+                    "update": "payroll_update",
+                    "delete": "payroll_delete"
+                }
+            }
+        }
+    }
+}

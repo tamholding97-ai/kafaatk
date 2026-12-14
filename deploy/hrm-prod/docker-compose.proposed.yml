@@ -1,0 +1,253 @@
+# ============================================================================
+#  NOT DEPLOYED.  DO NOT `docker compose -f` THIS FILE.
+# ============================================================================
+#
+# This is a PROPOSED redesign written 2026-09-02 that was never applied. The
+# file actually running in /srv/hrm-prod/ is docker-compose.yml next to this
+# one. Verified against the live box 2026-10-08.
+#
+# It is kept because parts of it are genuine improvements worth landing (see
+# the bottom of this header). But as written it has FOUR blockers, any one of
+# which takes the platform down:
+#
+#   1. TLS — `certresolver=${CERT_RESOLVER:-letsencrypt-dns}`.
+#      No `letsencrypt-dns` resolver exists. The shared Traefik static config
+#      defines only `staging` and `letsencrypt`, both HTTP-01. CERT_RESOLVER
+#      is unset in the server .env, so the default applies. The apex would
+#      reference a non-existent resolver and lose its certificate.
+#
+#   2. TLS — `tls.domains[0].sans=*.kafaatk.com`.
+#      HTTP-01 cannot issue a wildcard. This was only ever valid alongside
+#      blocker 1's DNS-01 resolver, which was never installed.
+#
+#   3. Tenant routing — `TRAEFIK_DYNAMIC_PATH: /traefik-dynamic` bound to
+#      `./traefik-standby`. That directory does not exist on the server, and
+#      Traefik does not watch it. `tenants:sync-routes` would write where
+#      nothing reads, so no tenant would ever get a router or a certificate.
+#      The live stack binds Traefik's REAL watched directory,
+#      /srv/tawseel-shared/traefik/dynamic, instead.
+#
+#   4. Billing — `BILLING_GATEWAY: manual` and BILLING_MANUAL_WEBHOOK_SECRET.
+#      The manual gateway was added in 56bb842 and REMOVED in 685032c.
+#      config/billing.php now knows only `stripe`. Booting with this value
+#      throws RuntimeException: Unknown billing gateway [manual] on every
+#      checkout and every webhook.
+#
+# Worth landing from this file, once blockers 1-4 are stripped out and it has
+# been rehearsed on a staging host:
+#
+#   - `hrm_lang` named volume. `_trans()` writes missing translation keys back
+#     into lang/ at runtime; without a volume those writes die with the
+#     container on every rebuild.
+#   - `--queue=default,import` on the queue worker. The live worker takes the
+#     default queue only; `import` is currently covered by a scheduled
+#     `queue:work --queue=import` in routes/console.php.
+#   - `schedule:work` instead of the `while true; sleep 60` loop.
+#   - The `traefik.http.routers.hrm.priority=1000` label. Not needed by the
+#     live Host() rule, but required if the rule ever becomes a HostRegexp,
+#     because Traefik v3 orders routers by rule length and a regex rule would
+#     outrank and swallow app.kafaatk.com.
+#
+# See docs/handover/06-deployment.md and 09-known-issues-and-traps.md.
+# ============================================================================
+
+# TrustedHRM / Kafaat — MULTI-TENANT stack.
+#
+# This is the DEPLOYED file for /srv/hrm-prod/docker-compose.yml. It is the
+# existing single-tenant stack merged with the tenancy labels and env from
+# Web/source_code/docker-compose.yml.
+#
+# Do NOT deploy Web/source_code/docker-compose.yml directly. Three reasons,
+# worst first:
+#
+#   1. It names the storage volume `hrm-storage`, where the live stack uses
+#      `hrm_storage`. Compose prefixes with the project directory, so those are
+#      `hrm-prod_hrm-storage` (brand new, EMPTY) and `hrm-prod_hrm_storage`
+#      (holds every customer upload). Deploying it mounts the empty one over
+#      /var/www/html/storage and every avatar, selfie, ID document and receipt
+#      appears destroyed.
+#   2. It sets no container_name, but TenantsSyncRoutes hardcodes the backend
+#      as http://hrm_web:8080.
+#   3. It drops the ./modules_statuses.json bind (addon state must survive an
+#      image rebuild) and the www->apex redirect middleware.
+#
+# Redeploy:  docker compose build && docker compose up -d
+
+x-hrm-env: &hrm-env
+  APP_NAME: Kafaat
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${HRM_APP_KEY}
+  APP_URL: https://kafaatk.com
+  APP_SCHEME: https
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: warning
+  APP_LOCALE: en
+  APP_FALLBACK_LOCALE: en
+
+  # Read independently by config/tenancy.php AND config/tenancy_domains.php -
+  # they cannot call config() on each other (alphabetical load order), and a
+  # test asserts their central-domain lists stay in sync.
+  TENANCY_ROOT_DOMAIN: kafaatk.com
+
+  # DB_CONNECTION=central per config/database.php. The plain `mysql` connection
+  # is not used at all any more.
+  DB_CONNECTION: central
+  CENTRAL_DB_HOST: tawseel_mysql
+  CENTRAL_DB_PORT: "3306"
+  CENTRAL_DB_DATABASE: ${CENTRAL_DB_DATABASE:-kafaat_central}
+  CENTRAL_DB_USERNAME: ${KAFAAT_DB_USERNAME:-kafaat}
+  CENTRAL_DB_PASSWORD: ${KAFAAT_DB_PASSWORD}
+  TENANT_DB_HOST: tawseel_mysql
+  TENANT_DB_PORT: "3306"
+  TENANT_DB_USERNAME: ${KAFAAT_DB_USERNAME:-kafaat}
+  TENANT_DB_PASSWORD: ${KAFAAT_DB_PASSWORD}
+
+  # Database-backed drivers on purpose, even though the shared Redis exists:
+  # the tenant baseline ships cache / cache_locks / sessions / jobs /
+  # failed_jobs, AppServiceProvider queries DB::table('jobs') on every boot,
+  # and routes/console.php schedules `queue:work --queue=import`.
+  CACHE_STORE: database
+  SESSION_DRIVER: database
+  SESSION_LIFETIME: "120"
+  SESSION_SECURE_COOKIE: "true"
+  QUEUE_CONNECTION: database
+  BROADCAST_CONNECTION: log
+  FILESYSTEM_DISK: public
+  MAIL_MAILER: log
+
+  # MUST STAY EMPTY.
+  #
+  # Setting `.kafaatk.com` - the instinctive move when adding subdomains -
+  # scopes ONE session cookie across the apex and every tenant subdomain: log
+  # into one workspace and you are logged into all of them. Host-only cookies
+  # are the entire tenant session boundary. DEPLOYMENT.md §4,
+  # docs/tenancy-audit.md §14.2.
+  SESSION_DOMAIN: ""
+
+  # tenants:sync-routes writes hrm-tenants.yml here. This is a STANDBY
+  # directory that Traefik does not watch - see the note on the volume below.
+  TRAEFIK_DYNAMIC_PATH: /traefik-dynamic
+
+  BILLING_GATEWAY: manual
+  BILLING_MANUAL_WEBHOOK_SECRET: ${BILLING_MANUAL_WEBHOOK_SECRET}
+  # BILLING_ALLOW_MANUAL_GATEWAY deliberately unset: it grants free subscriptions.
+
+x-hrm-volumes: &hrm-volumes
+  # KEEP THIS NAME. See header note 1 - `hrm-storage` is a different, empty
+  # volume, and mounting it looks exactly like data loss.
+  - hrm_storage:/var/www/html/storage
+  # _trans() writes missing translation keys back into lang/ at runtime.
+  - hrm_lang:/var/www/html/lang
+  # Bind-mounted so addon enable/disable survives an image rebuild.
+  # Host file must be chown 33:33.
+  - ./modules_statuses.json:/var/www/html/modules_statuses.json
+  # The per-host HTTP-01 fallback, kept current but INERT.
+  #
+  # Traefik does not read this directory. Activating the fallback is a
+  # deliberate host-side copy into /srv/shared/traefik/dynamic/ (see RUNBOOK).
+  # Keeping it out of Traefik's watched path means the shared config dir stays
+  # read-only to Traefik and a malformed write from the app can never reach it.
+  # Host dir must be chown 33:33 (the image runs as www-data).
+  - ./traefik-standby:/traefik-dynamic
+
+services:
+
+  web:
+    build:
+      context: ./src
+    image: hrm-app:1
+    pull_policy: never
+    container_name: hrm_web
+    restart: unless-stopped
+    environment: *hrm-env
+    volumes: *hrm-volumes
+    networks:
+      - tawseel_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=tawseel_proxy"
+
+      # The apex is the central app (landing, signup, operator panel); every
+      # other label under the root resolves a tenant. HostRegexp is required
+      # because tenants are created at runtime and cannot be enumerated.
+      - "traefik.http.routers.hrm.rule=Host(`kafaatk.com`) || HostRegexp(`^.+\\.kafaatk\\.com$`)"
+      - "traefik.http.routers.hrm.entrypoints=websecure"
+
+      # Explicit, because Traefik v3 otherwise orders routers by RULE LENGTH -
+      # and this rule is much longer than the SPA's Host(`app.kafaatk.com`),
+      # so without priorities this router would swallow app.kafaatk.com and
+      # serve it the workspace-not-found 404.
+      #   3000 kafaat-spa   (app.kafaatk.com)
+      #   1000 hrm          (this)
+      #    500 hrm-tenants  (generated per-host fallback)
+      - "traefik.http.routers.hrm.priority=1000"
+
+      - "traefik.http.routers.hrm.tls=true"
+
+      # The wildcard. Without domains[0].sans Traefik requests an apex-only
+      # certificate and every tenant fails the TLS handshake before any HTTP
+      # is exchanged - the app never sees the request.
+      - "traefik.http.routers.hrm.tls.certresolver=${CERT_RESOLVER:-letsencrypt-dns}"
+      - "traefik.http.routers.hrm.tls.domains[0].main=kafaatk.com"
+      - "traefik.http.routers.hrm.tls.domains[0].sans=*.kafaatk.com"
+
+      # Preserved from the single-tenant stack: www is a central_domain, so
+      # without this it would serve the landing page on a second canonical
+      # host. NOTE $${1}, not ${1} - Compose interpolates a single $ and would
+      # silently substitute an empty capture group.
+      - "traefik.http.routers.hrm.middlewares=hrm-www-to-apex"
+      - "traefik.http.middlewares.hrm-www-to-apex.redirectregex.regex=^https://www\\.kafaatk\\.com/(.*)"
+      - "traefik.http.middlewares.hrm-www-to-apex.redirectregex.replacement=https://kafaatk.com/$${1}"
+      - "traefik.http.middlewares.hrm-www-to-apex.redirectregex.permanent=true"
+
+      - "traefik.http.services.hrm.loadbalancer.server.port=8080"
+
+      # The repo compose's `hrm-http` router is deliberately omitted:
+      # entryPoints.web already carries a static permanent redirect to
+      # websecure, which fires before routing.
+
+  # Per-minute scheduler: auto-checkout, user-status checks, the import queue
+  # worker, tenants:sync-routes and the billing sweeps are all in
+  # routes/console.php and only run if this is alive.
+  scheduler:
+    image: hrm-app:1
+    pull_policy: never
+    container_name: hrm_scheduler
+    restart: unless-stopped
+    entrypoint: []
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    environment: *hrm-env
+    volumes: *hrm-volumes
+    networks:
+      - tawseel_proxy
+    # The base image's healthcheck curls :8080, which only `web` serves.
+    healthcheck:
+      disable: true
+
+  queue:
+    image: hrm-app:1
+    pull_policy: never
+    container_name: hrm_queue
+    restart: unless-stopped
+    # --queue=default,import: tenant provisioning and notifications ride
+    # `default`, which had no worker at all in the single-tenant stack.
+    # `deferred-optimize` is deliberately NOT worked - see CLAUDE.md.
+    entrypoint: ["php", "/var/www/html/artisan", "queue:work",
+                 "--queue=default,import", "--sleep=3", "--tries=3",
+                 "--timeout=90", "--max-time=3600"]
+    environment: *hrm-env
+    volumes: *hrm-volumes
+    networks:
+      - tawseel_proxy
+    healthcheck:
+      disable: true
+
+volumes:
+  # Already exists as hrm-prod_hrm_storage and holds live customer uploads.
+  hrm_storage:
+  hrm_lang:
+
+networks:
+  tawseel_proxy:
+    external: true

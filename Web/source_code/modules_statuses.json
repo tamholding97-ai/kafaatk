@@ -1,0 +1,9 @@
+{
+    "ApiVersion1": true,
+    "Bulletin": true,
+    "EmployeeDocuments": true,
+    "EmployeePerformance": true,
+    "EmployeeRewards": true,
+    "Notification": true,
+    "SelfieBasedAttendance": true
+}

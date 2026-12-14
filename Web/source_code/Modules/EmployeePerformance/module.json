@@ -1,0 +1,20 @@
+{
+    "name": "EmployeePerformance",
+    "title": "Employee Performance",
+    "alias": "employeeperformance",
+    "author": "trustedhrm",
+    "description": "Monitor and Review Employee Performance Using KPIs and Metrics",
+    "keywords": [
+        "employee-performance",
+        "performance",
+        "kpi",
+        "metrics",
+        "evaluation",
+        "review"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\EmployeePerformance\\Providers\\EmployeePerformanceServiceProvider"
+    ],
+    "files": []
+}
